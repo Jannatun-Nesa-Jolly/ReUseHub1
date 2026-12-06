@@ -1,0 +1,112 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}ReUseHub{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}ReUseHub helps students give, swap and sell pre-owned items on campus.{% endblock %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/reusehub.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="d-flex flex-column min-vh-100">
+  <a class="visually-hidden-focusable position-absolute p-2 bg-white" href="#main">Skip to content</a>
+
+  <nav class="navbar navbar-expand-lg navbar-dark rh-nav sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="{% url 'core:home' %}"><i class="bi bi-recycle me-1"></i>ReUseHub</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+              aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <li class="nav-item">
+            <a class="nav-link {% if request.resolver_match.view_name == 'listings:list' %}active{% endif %}" href="{% url 'listings:list' %}">Browse</a>
+          </li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Categories</a>
+            <ul class="dropdown-menu">
+              {% for category in nav_categories %}
+                <li><a class="dropdown-item" href="{% url 'listings:list' %}?category={{ category.slug }}"><i class="bi {{ category.icon }} me-2"></i>{{ category.name }}</a></li>
+              {% empty %}
+                <li><span class="dropdown-item-text text-body-secondary">No categories yet</span></li>
+              {% endfor %}
+            </ul>
+          </li>
+          <li class="nav-item"><a class="nav-link {% if request.resolver_match.view_name == 'core:about' %}active{% endif %}" href="{% url 'core:about' %}">How it works</a></li>
+        </ul>
+
+        <div class="d-flex align-items-center gap-2">
+          <a class="btn btn-sm btn-warning fw-semibold" href="{% url 'listings:create' %}"><i class="bi bi-plus-lg me-1"></i>List an item</a>
+          {% if user.is_authenticated %}
+            <a class="nav-link text-white position-relative px-2" href="{% url 'wishlist:list' %}" title="Saved items">
+              <i class="bi bi-bookmark-heart fs-5"></i><span class="visually-hidden">Saved items</span>
+              {% if saved_count %}<span class="badge rounded-pill bg-light text-dark badge-dot position-absolute top-0 start-100 translate-middle-x">{{ saved_count }}</span>{% endif %}
+            </a>
+            <div class="dropdown">
+              <button class="btn btn-sm btn-outline-light dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                {{ user.profile.name }}
+                {% if open_reports_count %}<span class="badge text-bg-danger ms-1">{{ open_reports_count }}</span>{% endif %}
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end">
+                <li><a class="dropdown-item" href="{% url 'core:dashboard' %}">Dashboard</a></li>
+                <li><a class="dropdown-item" href="{% url 'listings:mine' %}">My listings</a></li>
+                <li><a class="dropdown-item" href="{% url 'wishlist:list' %}">Saved items</a></li>
+                <li><a class="dropdown-item" href="{% url 'moderation:my_reports' %}">My reports</a></li>
+                <li><a class="dropdown-item" href="{% url 'accounts:my_profile' %}">My profile</a></li>
+                {% if user.is_staff %}
+                  <li><hr class="dropdown-divider"></li>
+                  <li><h6 class="dropdown-header">Administration</h6></li>
+                  <li><a class="dropdown-item" href="{% url 'moderation:report_list' %}">Review reports{% if open_reports_count %} <span class="badge text-bg-danger">{{ open_reports_count }}</span>{% endif %}</a></li>
+                  <li><a class="dropdown-item" href="{% url 'listings:category_list' %}">Manage categories</a></li>
+                  <li><a class="dropdown-item" href="{% url 'admin:index' %}">Django admin</a></li>
+                {% endif %}
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                  <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}
+                    <button type="submit" class="dropdown-item">Log out</button>
+                  </form>
+                </li>
+              </ul>
+            </div>
+          {% else %}
+            <a class="btn btn-sm btn-outline-light" href="{% url 'accounts:login' %}">Log in</a>
+            <a class="btn btn-sm btn-light" href="{% url 'accounts:register' %}">Sign up</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  {% if messages %}
+    <div class="container pt-3">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show mb-2" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <main id="main" class="flex-grow-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer py-4 mt-5">
+    <div class="container d-flex flex-column flex-md-row justify-content-between gap-2">
+      <span>ReUseHub is a campus prototype. Members arrange handover themselves; there are no online payments.</span>
+      <span><a href="{% url 'core:about' %}">How it works</a></span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{% static 'js/reusehub.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

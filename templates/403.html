@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Not allowed | ReUseHub{% endblock %}
+{% block content %}
+<div class="container section text-center" style="max-width: 36rem;">
+  <h1 class="display-title">You cannot do that</h1>
+  <p class="lead">This page is only for the owner of the listing or for administrators.</p>
+  <a class="btn btn-primary" href="{% url 'core:home' %}">Go to the home page</a>
+</div>
+{% endblock %}

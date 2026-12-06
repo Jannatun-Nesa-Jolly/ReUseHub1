@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Note on {{ saved.listing.title }} | ReUseHub{% endblock %}
+{% block content %}
+<div class="container section">
+  <div class="auth-card">
+    <h1 class="display-title h2 mb-1">Note for yourself</h1>
+    <p class="text-body-secondary">About <a href="{{ saved.listing.get_absolute_url }}">{{ saved.listing.title }}</a>. Nobody else sees this.</p>
+    <form method="post" class="panel" novalidate>
+      {% csrf_token %}
+      {% include "core/_field.html" with field=form.note %}
+      <div class="d-flex gap-2">
+        <button class="btn btn-primary" type="submit">Save note</button>
+        <a class="btn btn-outline-secondary" href="{% url 'wishlist:list' %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
