@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Report a listing | ReUseHub{% endblock %}
+{% block content %}
+<div class="container section">
+  <div class="auth-card" style="max-width: 36rem;">
+    <h1 class="display-title h2 mb-1">Report a listing</h1>
+    <p class="text-body-secondary">You are reporting <a href="{{ listing.get_absolute_url }}">{{ listing.title }}</a>. An administrator will review it. The owner is not told who reported it.</p>
+    <form method="post" class="panel" novalidate>
+      {% csrf_token %}
+      {% include "core/_field.html" with field=form.reason %}
+      {% include "core/_field.html" with field=form.details %}
+      <div class="d-flex gap-2">
+        <button class="btn btn-danger" type="submit">Send report</button>
+        <a class="btn btn-outline-secondary" href="{{ listing.get_absolute_url }}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Delete report | ReUseHub{% endblock %}
+{% block content %}
+<div class="container section">
+  <div class="auth-card">
+    <h1 class="display-title h2 mb-3">Delete this report?</h1>
+    <p>The report about <strong>{{ object.listing.title }}</strong> ({{ object.get_reason_display|lower }}) will be removed. The listing itself is not changed.</p>
+    <form method="post" class="d-flex gap-2">{% csrf_token %}
+      <button class="btn btn-danger" type="submit">Delete report</button>
+      <a class="btn btn-outline-secondary" href="{% url 'moderation:report_list' %}">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

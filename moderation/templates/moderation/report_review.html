@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Review report | ReUseHub{% endblock %}
+{% block content %}
+<div class="container section" style="max-width: 56rem;">
+  <h1 class="display-title h2 mb-3">Review report</h1>
+  <div class="row g-4">
+    <div class="col-md-6">
+      <div class="panel h-100">
+        <h2 class="panel-title">The report</h2>
+        <dl class="facts mb-0">
+          <dt>Reason</dt><dd>{{ object.get_reason_display }}</dd>
+          <dt>Details</dt><dd>{{ object.details|default:"No details given."|linebreaksbr }}</dd>
+          <dt>Reported by</dt><dd>{{ object.reporter.username }}</dd>
+          <dt>Sent</dt><dd>{{ object.created_at|date:"j M Y, H:i" }}</dd>
+          {% if object.reviewed_by %}<dt>Last review</dt><dd>{{ object.reviewed_by.username }}, {{ object.reviewed_at|date:"j M Y" }}</dd>{% endif %}
+        </dl>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="panel h-100">
+        <h2 class="panel-title">The listing</h2>
+        <p class="mb-1"><a class="fw-semibold" href="{{ object.listing.get_absolute_url }}">{{ object.listing.title }}</a></p>
+        <p class="small text-body-secondary mb-2">{{ object.listing.get_listing_type_display }}, owned by {{ object.listing.owner.username }}. Status: {{ object.listing.get_status_display|lower }}.</p>
+        <p class="mb-0 small">{{ object.listing.description|truncatechars:220 }}</p>
+      </div>
+    </div>
+  </div>
+
+  <form method="post" class="panel mt-4" novalidate>
+    {% csrf_token %}
+    <h2 class="panel-title">Your decision</h2>
+    {% include "core/_field.html" with field=form.status %}
+    {% include "core/_field.html" with field=form.admin_note %}
+    {% if object.listing.status != "archived" %}{% include "core/_field.html" with field=form.archive_listing %}{% endif %}
+    <div class="d-flex gap-2">
+      <button class="btn btn-primary" type="submit">Save decision</button>
+      <a class="btn btn-outline-secondary" href="{% url 'moderation:report_list' %}">Back to reports</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

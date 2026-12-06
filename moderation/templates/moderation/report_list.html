@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Review reports | ReUseHub{% endblock %}
+{% block content %}
+<div class="container section">
+  <h1 class="display-title h2 mb-3">Review reports</h1>
+  <ul class="nav nav-pills mb-3">
+    <li class="nav-item"><a class="nav-link {% if status == 'open' %}active{% endif %}" href="?status=open">Open ({{ totals.open }})</a></li>
+    <li class="nav-item"><a class="nav-link {% if status == 'resolved' %}active{% endif %}" href="?status=resolved">Resolved ({{ totals.resolved }})</a></li>
+    <li class="nav-item"><a class="nav-link {% if status == 'dismissed' %}active{% endif %}" href="?status=dismissed">Dismissed ({{ totals.dismissed }})</a></li>
+    <li class="nav-item"><a class="nav-link {% if status == 'all' %}active{% endif %}" href="?status=all">All ({{ totals.all }})</a></li>
+  </ul>
+
+  {% if reports %}
+    <div class="panel p-0">
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead><tr><th scope="col" class="ps-3">Listing</th><th scope="col">Reason</th><th scope="col">Reported by</th><th scope="col">Date</th><th scope="col">Status</th><th scope="col" class="text-end pe-3">Actions</th></tr></thead>
+          <tbody>
+            {% for report in reports %}
+              <tr>
+                <td class="ps-3"><a href="{{ report.listing.get_absolute_url }}">{{ report.listing.title }}</a><div class="small text-body-secondary">by {{ report.listing.owner.username }}, {{ report.listing.get_status_display|lower }}</div></td>
+                <td>{{ report.get_reason_display }}</td>
+                <td>{{ report.reporter.username }}</td>
+                <td>{{ report.created_at|date:"j M Y" }}</td>
+                <td><span class="badge {% if report.status == 'open' %}text-bg-warning{% elif report.status == 'resolved' %}text-bg-success{% else %}text-bg-secondary{% endif %}">{{ report.get_status_display }}</span></td>
+                <td class="text-end pe-3">
+                  <a class="btn btn-sm btn-primary" href="{% url 'moderation:report_review' report.pk %}">Review</a>
+                  <a class="btn btn-sm btn-outline-danger" href="{% url 'moderation:report_delete' report.pk %}">Delete</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% include "core/_pagination.html" %}
+  {% else %}
+    <div class="panel text-center py-5 text-body-secondary">{% if status == "open" %}No open reports. Nothing to review.{% else %}No reports in this view.{% endif %}</div>
+  {% endif %}
+</div>
+{% endblock %}

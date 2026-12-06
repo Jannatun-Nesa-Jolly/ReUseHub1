@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}My reports | ReUseHub{% endblock %}
+{% block content %}
+<div class="container section" style="max-width: 56rem;">
+  <h1 class="display-title h2 mb-1">My reports</h1>
+  <p class="text-body-secondary">Reports you have sent, and what the administrators decided.</p>
+  {% if reports %}
+    <div class="panel p-0">
+      <ul class="list-group list-group-flush">
+        {% for report in reports %}
+          <li class="list-group-item p-3">
+            <div class="d-flex justify-content-between gap-2">
+              <div>
+                <a class="fw-semibold" href="{{ report.listing.get_absolute_url }}">{{ report.listing.title }}</a>
+                <div class="small text-body-secondary">{{ report.get_reason_display }}, sent {{ report.created_at|date:"j M Y" }}</div>
+              </div>
+              <span class="badge align-self-start {% if report.status == 'open' %}text-bg-warning{% elif report.status == 'resolved' %}text-bg-success{% else %}text-bg-secondary{% endif %}">{{ report.get_status_display }}</span>
+            </div>
+            {% if report.admin_note %}<p class="mb-0 mt-2 small"><strong>Administrator note:</strong> {{ report.admin_note }}</p>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% else %}
+    <div class="panel text-center py-5 text-body-secondary">You have not reported anything. Use "Report this listing" on a listing that looks wrong.</div>
+  {% endif %}
+</div>
+{% endblock %}
