@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}{{ profile.name }} | ReUseHub{% endblock %}
+{% block content %}
+<div class="container section">
+  <div class="row g-4">
+    <div class="col-lg-4">
+      <div class="panel">
+        <div class="d-flex align-items-center gap-3 mb-3">
+          {% if profile.avatar %}
+            <img class="avatar avatar-lg" src="{{ profile.avatar.url }}" alt="">
+          {% else %}
+            <span class="avatar-fallback avatar-lg" aria-hidden="true">{{ profile.name|slice:":1"|upper }}</span>
+          {% endif %}
+          <div>
+            <h1 class="h4 mb-0">{{ profile.name }}</h1>
+            <div class="text-body-secondary">@{{ profile_user.username }}</div>
+            {% if profile.is_admin %}<span class="badge text-bg-dark mt-1">Administrator</span>{% endif %}
+          </div>
+        </div>
+        {% if profile.department %}<p class="mb-2"><i class="bi bi-mortarboard me-2"></i>{{ profile.department }}</p>{% endif %}
+        {% if profile.bio %}<p>{{ profile.bio|linebreaksbr }}</p>{% endif %}
+        <p class="text-body-secondary small mb-3">Member since {{ profile_user.date_joined|date:"F Y" }}</p>
+
+        <h2 class="panel-title">Contact</h2>
+        {% if user.is_authenticated %}
+          {% if contact_details %}
+            <ul class="list-unstyled mb-0">
+              {% for label, value in contact_details %}<li><span class="text-body-secondary">{{ label }}:</span> {{ value }}</li>{% endfor %}
+            </ul>
+          {% else %}
+            <p class="mb-0 text-body-secondary">{% if is_me %}You have not chosen any contact details to share. <a href="{% url 'accounts:profile_edit' %}">Update your contact preference</a>.{% else %}This member has not shared contact details.{% endif %}</p>
+          {% endif %}
+          {% if is_me %}<p class="small text-body-secondary mt-2 mb-0">This is what other signed-in members see.</p>{% endif %}
+        {% else %}
+          <p class="mb-0"><a href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">Log in</a> to see how to contact this member.</p>
+        {% endif %}
+
+        {% if is_me %}
+          <hr>
+          <div class="d-grid gap-2">
+            <a class="btn btn-primary" href="{% url 'accounts:profile_edit' %}">Edit profile</a>
+            <a class="btn btn-outline-secondary" href="{% url 'accounts:password_change' %}">Change password</a>
+            <a class="btn btn-outline-danger" href="{% url 'accounts:account_delete' %}">Delete account</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-lg-8">
+      <h2 class="section-title mb-3">{% if is_me %}Your active listings{% else %}Active listings from {{ profile.name }}{% endif %}</h2>
+      {% if listings %}
+        <div class="row g-3 row-cols-2">
+          {% for listing in listings %}<div class="col">{% include "listings/_card.html" with listing=listing %}</div>{% endfor %}
+        </div>
+      {% else %}
+        <div class="panel text-body-secondary">Nothing is listed right now.{% if is_me %} <a href="{% url 'listings:create' %}">List an item</a>.{% endif %}</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

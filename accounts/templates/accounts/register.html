@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Sign up | ReUseHub{% endblock %}
+{% block content %}
+<div class="container section">
+  <div class="auth-card">
+    <h1 class="display-title h2 mb-1">Create your account</h1>
+    <p class="text-body-secondary">It takes a minute. You choose later which contact details to share.</p>
+    <form method="post" class="panel" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+      {% include "core/_field.html" with field=form.username %}
+      {% include "core/_field.html" with field=form.display_name %}
+      {% include "core/_field.html" with field=form.email %}
+      {% include "core/_field.html" with field=form.password1 %}
+      {% include "core/_field.html" with field=form.password2 %}
+      <button class="btn btn-primary w-100" type="submit">Create account</button>
+    </form>
+    <p class="mt-3 text-center">Already a member? <a href="{% url 'accounts:login' %}">Log in</a></p>
+  </div>
+</div>
+{% endblock %}
