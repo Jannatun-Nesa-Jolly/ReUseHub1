@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}How ReUseHub works{% endblock %}
+
+{% block content %}
+<div class="container section" style="max-width: 52rem;">
+  <h1 class="display-title mb-3">How ReUseHub works</h1>
+  <p class="lead">ReUseHub is one organised place for campus reuse, so listings are not scattered across group chats and notice boards.</p>
+
+  <h2 class="h4 mt-4">From listing to handover</h2>
+  <ol class="ps-3">
+    <li class="mb-2"><strong>Create an account.</strong> Sign up with a username and email. You decide which contact details other members can see.</li>
+    <li class="mb-2"><strong>Post an item.</strong> Add a title, category, condition, whether it is free, a swap or for sale, a description, and a photo if you have one.</li>
+    <li class="mb-2"><strong>Others find it.</strong> Members search by keyword and filter by category, condition and type. Free items and swaps are shown first.</li>
+    <li class="mb-2"><strong>Arrange the handover.</strong> Interested members contact you with the details you shared and agree on a place to meet on campus.</li>
+    <li class="mb-2"><strong>Mark it completed.</strong> When the item has a new owner, mark the listing completed so nobody keeps asking.</li>
+  </ol>
+
+  <h2 class="h4 mt-4">Keeping it trustworthy</h2>
+  <ul>
+    <li>Only the owner of a listing can edit, archive or delete it.</li>
+    <li>Contact details are shown only to signed-in members, and only the ones the owner chose to share.</li>
+    <li>Anyone can report a listing that looks outdated, unsafe or misleading. An administrator reviews each report and can archive the listing.</li>
+    <li>Uploaded images must be JPG, PNG or WebP and no larger than 2 MB.</li>
+  </ul>
+
+  <h2 class="h4 mt-4">What this prototype does not do</h2>
+  <p>There are no online payments, no courier service and no automatic identity checks. Meet in a public place on campus, check the item before you take it, and agree on any price yourselves. Results depend on members taking part.</p>
+
+  <div class="d-flex gap-2 mt-4">
+    <a class="btn btn-primary" href="{% url 'listings:list' %}">Browse listings</a>
+    <a class="btn btn-outline-primary" href="{% url 'listings:create' %}">List an item</a>
+  </div>
+</div>
+{% endblock %}

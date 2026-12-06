@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | ReUseHub{% endblock %}
+
+{% block content %}
+<div class="container section">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+    <div>
+      <h1 class="display-title h2 mb-1">Hello, {{ user.profile.name }}</h1>
+      <p class="text-body-secondary mb-0">Here is what is happening with your listings.</p>
+    </div>
+    <a class="btn btn-primary" href="{% url 'listings:create' %}"><i class="bi bi-plus-lg me-1"></i>List an item</a>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-6 col-md-3"><div class="stat"><div class="num">{{ counts.active }}</div><div>Active listings</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat"><div class="num">{{ counts.completed }}</div><div>Handed over</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat"><div class="num">{{ saved_total }}</div><div>Saved items</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat"><div class="num">{{ reports_total }}</div><div>Reports you filed</div></div></div>
+  </div>
+
+  {% if user.is_staff %}
+    <div class="alert alert-warning d-flex justify-content-between align-items-center">
+      <span>{% if open_reports %}{{ open_reports }} open report{{ open_reports|pluralize }} waiting for review.{% else %}No open reports. Nothing to review right now.{% endif %}</span>
+      <a class="btn btn-sm btn-outline-dark" href="{% url 'moderation:report_list' %}">Review reports</a>
+    </div>
+  {% endif %}
+
+  <div class="panel">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h2 class="panel-title mb-0">Recent listings</h2>
+      <a href="{% url 'listings:mine' %}">See all</a>
+    </div>
+    {% if recent %}
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead><tr><th>Item</th><th>Type</th><th>Status</th><th class="text-end">Views</th></tr></thead>
+          <tbody>
+            {% for listing in recent %}
+              <tr>
+                <td><a href="{{ listing.get_absolute_url }}">{{ listing.title }}</a><div class="small text-body-secondary">{{ listing.category.name }}</div></td>
+                <td><span class="tag-pill type-{{ listing.listing_type }}">{{ listing.type_word }}</span></td>
+                <td>{{ listing.get_status_display }}</td>
+                <td class="text-end">{{ listing.views_count }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="mb-0 text-body-secondary">You have not listed anything yet. Start with something you have not used this semester.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
