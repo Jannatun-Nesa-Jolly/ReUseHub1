@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Delete listing | ReUseHub{% endblock %}
+{% block content %}
+<div class="container section">
+  <div class="auth-card">
+    <h1 class="display-title h2 mb-3">Delete this listing?</h1>
+    <div class="panel mb-3">
+      <strong>{{ listing.title }}</strong>
+      <div class="text-body-secondary">{{ listing.category.name }}, {{ listing.get_status_display|lower }}</div>
+    </div>
+    <p>Deleting removes the listing, its photo, saved-item records and any reports about it. If the item is just gone, <strong>archiving</strong> or <strong>marking it completed</strong> keeps your history.</p>
+    <form method="post" class="d-flex gap-2">
+      {% csrf_token %}
+      <button class="btn btn-danger" type="submit">Delete listing</button>
+      <a class="btn btn-outline-secondary" href="{{ listing.get_absolute_url }}">Keep it</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

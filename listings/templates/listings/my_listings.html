@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}My listings | ReUseHub{% endblock %}
+{% block content %}
+<div class="container section">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+    <h1 class="display-title h2 mb-0">My listings</h1>
+    <a class="btn btn-primary" href="{% url 'listings:create' %}"><i class="bi bi-plus-lg me-1"></i>List an item</a>
+  </div>
+
+  <ul class="nav nav-pills mb-3">
+    <li class="nav-item"><a class="nav-link {% if status == 'all' %}active{% endif %}" href="?status=all">All ({{ totals.all }})</a></li>
+    <li class="nav-item"><a class="nav-link {% if status == 'active' %}active{% endif %}" href="?status=active">Active ({{ totals.active }})</a></li>
+    <li class="nav-item"><a class="nav-link {% if status == 'completed' %}active{% endif %}" href="?status=completed">Completed ({{ totals.completed }})</a></li>
+    <li class="nav-item"><a class="nav-link {% if status == 'archived' %}active{% endif %}" href="?status=archived">Archived ({{ totals.archived }})</a></li>
+  </ul>
+
+  {% if listings %}
+    <div class="panel p-0">
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead><tr><th scope="col">Item</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col" class="text-end">Views</th><th scope="col" class="text-end">Actions</th></tr></thead>
+          <tbody>
+            {% for listing in listings %}
+              <tr>
+                <td class="ps-3">
+                  <a class="fw-medium" href="{{ listing.get_absolute_url }}">{{ listing.title }}</a>
+                  <div class="small text-body-secondary">{{ listing.category.name }}, listed {{ listing.created_at|date:"j M Y" }}</div>
+                </td>
+                <td><span class="tag-pill type-{{ listing.listing_type }}">{{ listing.type_word }}</span></td>
+                <td>{{ listing.get_status_display }}</td>
+                <td class="text-end">{{ listing.views_count }}</td>
+                <td class="text-end pe-3">
+                  <a class="btn btn-sm btn-outline-primary" href="{% url 'listings:update' listing.pk %}">Edit</a>
+                  <a class="btn btn-sm btn-outline-danger" href="{% url 'listings:delete' listing.pk %}">Delete</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% else %}
+    <div class="panel text-center py-5">
+      <p class="mb-3 text-body-secondary">{% if status == "all" %}You have not listed anything yet.{% else %}No {{ status }} listings.{% endif %}</p>
+      <a class="btn btn-primary" href="{% url 'listings:create' %}">List an item</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

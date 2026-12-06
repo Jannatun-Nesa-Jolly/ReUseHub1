@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Delete category | ReUseHub{% endblock %}
+{% block content %}
+<div class="container section">
+  <div class="auth-card">
+    <h1 class="display-title h2 mb-3">Delete {{ object.name }}?</h1>
+    {% if listing_count %}
+      <div class="alert alert-warning">{{ listing_count }} listing{{ listing_count|pluralize }} still use{{ listing_count|pluralize:"s," }} this category, so it cannot be deleted. Move them to another category first.</div>
+      <a class="btn btn-outline-secondary" href="{% url 'listings:category_list' %}">Back to categories</a>
+    {% else %}
+      <p>No listings use this category. Deleting it cannot be undone.</p>
+      <form method="post" class="d-flex gap-2">{% csrf_token %}
+        <button class="btn btn-danger" type="submit">Delete category</button>
+        <a class="btn btn-outline-secondary" href="{% url 'listings:category_list' %}">Cancel</a>
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

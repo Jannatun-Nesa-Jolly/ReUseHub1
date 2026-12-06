@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Categories | ReUseHub{% endblock %}
+{% block content %}
+<div class="container section" style="max-width: 56rem;">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+    <div>
+      <h1 class="display-title h2 mb-1">Categories</h1>
+      <p class="text-body-secondary mb-0">Members pick one of these when they list an item.</p>
+    </div>
+    <a class="btn btn-primary" href="{% url 'listings:category_create' %}"><i class="bi bi-plus-lg me-1"></i>Add category</a>
+  </div>
+  <div class="panel p-0">
+    <table class="table align-middle mb-0">
+      <thead><tr><th scope="col" class="ps-3">Category</th><th scope="col">Description</th><th scope="col" class="text-end">Listings</th><th scope="col" class="text-end pe-3">Actions</th></tr></thead>
+      <tbody>
+        {% for category in categories %}
+          <tr>
+            <td class="ps-3"><i class="bi {{ category.icon }} me-2 text-success"></i>{{ category.name }}</td>
+            <td class="text-body-secondary">{{ category.description|default:"-" }}</td>
+            <td class="text-end">{{ category.listing_count }}</td>
+            <td class="text-end pe-3">
+              <a class="btn btn-sm btn-outline-primary" href="{% url 'listings:category_update' category.pk %}">Edit</a>
+              <a class="btn btn-sm btn-outline-danger" href="{% url 'listings:category_delete' category.pk %}">Delete</a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" class="text-center py-4 text-body-secondary">No categories yet. Add the first one.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

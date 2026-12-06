@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Browse listings | ReUseHub{% endblock %}
+{% block content %}
+<div class="container section">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+    <div>
+      <h1 class="display-title h2 mb-1">Browse listings</h1>
+      <p class="text-body-secondary mb-0">{{ page_obj.paginator.count }} active item{{ page_obj.paginator.count|pluralize }}{% if has_filters %} match your filters{% endif %}.</p>
+    </div>
+    <a class="btn btn-primary" href="{% url 'listings:create' %}"><i class="bi bi-plus-lg me-1"></i>List an item</a>
+  </div>
+
+  <form method="get" class="filter-bar mb-4" role="search">
+    <div class="row g-2 align-items-end">
+      <div class="col-lg-3">
+        <label class="form-label small mb-1" for="{{ form.q.id_for_label }}">Search</label>
+        {{ form.q }}
+      </div>
+      <div class="col-6 col-lg-2">
+        <label class="form-label small mb-1" for="{{ form.category.id_for_label }}">Category</label>
+        {{ form.category }}
+      </div>
+      <div class="col-6 col-lg-2">
+        <label class="form-label small mb-1" for="{{ form.listing_type.id_for_label }}">Type</label>
+        {{ form.listing_type }}
+      </div>
+      <div class="col-12 col-sm-6 col-lg-2">
+        <label class="form-label small mb-1" for="{{ form.condition.id_for_label }}">Condition</label>
+        {{ form.condition }}
+      </div>
+      <div class="col-12 col-sm-6 col-lg-3">
+        <label class="form-label small mb-1" for="{{ form.sort.id_for_label }}">Sort by</label>
+        {{ form.sort }}
+      </div>
+    </div>
+    <div class="d-flex gap-2 mt-3">
+      <button class="btn btn-primary" type="submit">Apply filters</button>
+      {% if has_filters %}<a class="btn btn-outline-secondary" href="{% url 'listings:list' %}">Clear filters</a>{% endif %}
+    </div>
+  </form>
+
+  {% if listings %}
+    <div class="row g-3 row-cols-2 row-cols-lg-3">
+      {% for listing in listings %}<div class="col">{% include "listings/_card.html" with listing=listing %}</div>{% endfor %}
+    </div>
+    {% include "core/_pagination.html" %}
+  {% else %}
+    <div class="panel text-center py-5">
+      <h2 class="h5">{% if has_filters %}Nothing matches those filters{% else %}Nothing is listed yet{% endif %}</h2>
+      <p class="text-body-secondary">{% if has_filters %}Try a shorter search, or clear the filters.{% else %}Be the first to list something.{% endif %}</p>
+      {% if has_filters %}<a class="btn btn-outline-primary" href="{% url 'listings:list' %}">Clear filters</a>{% else %}<a class="btn btn-primary" href="{% url 'listings:create' %}">List an item</a>{% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

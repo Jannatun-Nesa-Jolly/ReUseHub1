@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{% if object %}Edit category{% else %}Add category{% endif %} | ReUseHub{% endblock %}
+{% block content %}
+<div class="container section">
+  <div class="auth-card" style="max-width: 36rem;">
+    <h1 class="display-title h2 mb-3">{% if object %}Edit {{ object.name }}{% else %}Add a category{% endif %}</h1>
+    <form method="post" class="panel" novalidate>
+      {% csrf_token %}
+      {% include "core/_field.html" with field=form.name %}
+      {% include "core/_field.html" with field=form.description %}
+      {% include "core/_field.html" with field=form.icon %}
+      <p class="small text-body-secondary">Find icon names at icons.getbootstrap.com, for example <code>bi-book</code> or <code>bi-laptop</code>.</p>
+      <div class="d-flex gap-2">
+        <button class="btn btn-primary" type="submit">{% if object %}Save changes{% else %}Add category{% endif %}</button>
+        <a class="btn btn-outline-secondary" href="{% url 'listings:category_list' %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,33 @@
+{# A listing as a swing tag. Needs: listing, saved_ids (a set of listing ids). #}
+<article class="tag-card type-{{ listing.listing_type }}">
+  <a class="tag-card__media" href="{{ listing.get_absolute_url }}" tabindex="-1" aria-hidden="true">
+    {% if listing.image %}
+      <img src="{{ listing.image.url }}" alt="" loading="lazy">
+    {% else %}
+      <span class="tag-card__placeholder"><i class="bi {{ listing.category.icon }}"></i></span>
+    {% endif %}
+  </a>
+  <div class="tag-card__body">
+    <div class="d-flex justify-content-between align-items-start gap-2">
+      <span class="tag-pill type-{{ listing.listing_type }}">{{ listing.type_word }}{% if listing.price %} {{ currency }}{{ listing.price|floatformat:"-2" }}{% endif %}</span>
+      {% if user.is_authenticated %}
+        {% if listing.owner_id != user.pk %}
+          <form method="post" action="{% url 'wishlist:toggle' listing.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            {% if listing.pk in saved_ids %}
+              <button class="save-btn is-saved" type="submit" aria-label="Remove {{ listing.title }} from saved items"><i class="bi bi-bookmark-heart-fill"></i></button>
+            {% else %}
+              <button class="save-btn" type="submit" aria-label="Save {{ listing.title }}"><i class="bi bi-bookmark-heart"></i></button>
+            {% endif %}
+          </form>
+        {% endif %}
+      {% else %}
+        <a class="save-btn" href="{% url 'accounts:login' %}?next={{ request.get_full_path|urlencode }}" aria-label="Log in to save {{ listing.title }}"><i class="bi bi-bookmark-heart"></i></a>
+      {% endif %}
+    </div>
+    <h3 class="tag-card__title h6"><a href="{{ listing.get_absolute_url }}">{{ listing.title }}</a></h3>
+    <p class="tag-card__meta">{{ listing.category.name }}, {{ listing.get_condition_display|lower }}</p>
+    {% if listing.pickup_location %}<p class="tag-card__loc"><i class="bi bi-geo-alt"></i> {{ listing.pickup_location }}</p>{% endif %}
+  </div>
+</article>
